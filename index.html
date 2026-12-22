@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Roulis</title><meta name="theme-color" content="#050911">
+<title>MyDroidBot</title><meta name="theme-color" content="#050911">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <style>
 :root{--bg:#050911;--pan:#0b1320;--puits:#070d18;--line:#27405c;--fin:#1c2f45;--txt:#e6f1fb;--mut:#93abc4;--acc:#38bdf8;--amb:#f59e0b;--ink:#04121d;--stop:#ef4444;--mono:ui-monospace,"Roboto Mono","DejaVu Sans Mono",monospace;
@@ -57,7 +57,7 @@ dialog{margin:auto;width:min(340px,90vw);padding:0;border:0;background:var(--sto
 footer{padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(transparent 80%,var(--pan))}
 #log{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--mut);background:var(--puits);border:1px solid var(--fin);padding:8px;margin-top:10px;user-select:text;-webkit-user-select:text}
 </style></head><body>
-<header><div id="etat"><b>Roulis</b><span id="sta">Aucun droïde connecté</span></div>
+<header><div id="etat"><b>MyDroidBot</b><span id="sta">Non connecté</span></div>
 <button id="sim">Simuler</button><button id="con" class="pri">Connecter</button></header>
 <div id="msg" role="alert"></div>
 <div id="carte"><div id="ecran"><canvas id="cv" aria-label="Position estimée du droïde"></canvas>
@@ -164,7 +164,7 @@ async function connecter(){
 function debut(m,nom){mode=m;file=[];slot=null;tampon=[];attente={};pos={x:0,y:0};trace=[];
   $('con').textContent='Déconnecter';$('sim').hidden=true;$('sta').textContent=nom;ambiance();
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
-function fin(){annuler();if(mode!=='off')chant('deconnexion');mode='off';volt=null;ambiance();chCmd=null;file=[];slot=null;cible.v=0;$('con').textContent='Connecter';$('sim').hidden=false;$('sta').textContent='Aucun droïde connecté'}
+function fin(){annuler();if(mode!=='off')chant('deconnexion');mode='off';volt=null;ambiance();chCmd=null;file=[];slot=null;cible.v=0;$('con').textContent='Connecter';$('sim').hidden=false;$('sta').textContent='Non connecté'}
 async function deconnecter(){stop();if(mode==='reel'){await wait(250);const d=dev;fin();d.gatt.disconnect()}else fin()}
 function erreur(t){$('msg').textContent=t;log(t)}
 /* ---------- conduite ---------- */
@@ -246,7 +246,7 @@ async function decoder(x){ac=ac||new AudioContext();x.buf=await ac.decodeAudioDa
 function listerSons(){$('sons').replaceChildren(...mesSons.map(x=>{const d=document.createElement('div');d.className='fic';const b=document.createElement('button'),t=document.createElement('span'),s=document.createElement('select');
   b.textContent='▶';b.ariaLabel='Écouter '+x.nom;b.onclick=()=>chant('f:'+x.nom);t.textContent=x.nom.replace(/\.\w+$/,'');s.ariaLabel='Rôle de '+x.nom;
   for(const k in ROLES)s.append(new Option(ROLES[k],k));s.append(new Option('Retirer ce son…','-'));s.value=x.role;
-  s.onchange=async()=>{if(s.value==='-'){s.value=x.role;if(await demander('Retirer le son « '+t.textContent+' » de Roulis ? Le fichier reste sur votre téléphone.')){mesSons=mesSons.filter(y=>y!==x);await magasin('readwrite',o=>o.delete(x.nom)).catch(()=>{});listerSons()}}else{x.role=s.value;garderSon(x).catch(()=>{})}ambiance()};
+  s.onchange=async()=>{if(s.value==='-'){s.value=x.role;if(await demander('Retirer le son « '+t.textContent+' » de MyDroidBot ? Le fichier reste sur votre téléphone.')){mesSons=mesSons.filter(y=>y!==x);await magasin('readwrite',o=>o.delete(x.nom)).catch(()=>{});listerSons()}}else{x.role=s.value;garderSon(x).catch(()=>{})}ambiance()};
   d.append(b,t,s);return d}));if(typeof editer==='function'&&typeof crea!=='undefined')editer()}
 $('aj').onclick=()=>$('fich').click();
 $('fich').onchange=async()=>{const rate=[];let nonGarde=false;for(const f of[...$('fich').files]){try{if(f.size>15e6)throw 0;const x={nom:f.name,role:deviner(f.name),data:await f.arrayBuffer()};await decoder(x);mesSons=mesSons.filter(y=>y.nom!==x.nom);mesSons.push(x);await garderSon(x).catch(()=>nonGarde=true)}catch(e){rate.push(f.name)}}

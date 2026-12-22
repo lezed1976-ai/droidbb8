@@ -1,4 +1,4 @@
-# Roulis
+# MyDroidBot
 
 Application web pour piloter un droïde Sphero BB-8 en Bluetooth, depuis Chrome sur Android ou sur ordinateur.
 
