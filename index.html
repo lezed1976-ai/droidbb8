@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>MyDroidBot</title><meta name="theme-color" content="#050911">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#050911;--pan:#0b1320;--puits:#070d18;--line:#27405c;--fin:#1c2f45;--txt:#e6f1fb;--mut:#93abc4;--acc:#38bdf8;--amb:#f59e0b;--ink:#04121d;--stop:#ef4444;--mono:ui-monospace,"Roboto Mono","DejaVu Sans Mono",monospace;
 --ch:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px)}
@@ -17,7 +17,7 @@ button:focus-visible{outline:0;background:#fff}input:focus-visible,select:focus-
 .pri,[aria-pressed=true]#voix{background:var(--acc);color:var(--ink)}.pri::before,[aria-pressed=true]#voix::before{background:var(--acc)}.pri:active::before{background:#8bdcff}
 .crea{background:var(--amb)}
 header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-#etat{flex:1;min-width:0;border-left:3px solid var(--acc);padding-left:9px}#etat b{display:block;font:700 18px/1.15 var(--mono);color:var(--acc)}#etat span{font-size:13px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logo{width:38px;height:38px;flex:none}#etat{flex:1;min-width:0}#etat h1{line-height:0;margin-bottom:1px}#etat h1 svg{width:min(118px,100%)}#etat span{font-size:13px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #msg{margin:0 12px 8px;padding:14px 12px 9px;border:1.5px solid var(--stop);background:repeating-linear-gradient(-45deg,#ef444499 0 4px,transparent 4px 9px) top/100% 6px no-repeat,#1a0d16;font-size:14px;user-select:text;-webkit-user-select:text}#msg:empty{display:none}
 #carte{flex:1;min-height:110px;margin:0 12px;position:relative;background:var(--acc);clip-path:var(--ch)}
 #ecran{position:absolute;inset:1.5px;background:linear-gradient(160deg,#0b1a30,#050911);clip-path:var(--ch)}
@@ -57,7 +57,7 @@ dialog{margin:auto;width:min(340px,90vw);padding:0;border:0;background:var(--sto
 footer{padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(transparent 80%,var(--pan))}
 #log{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--mut);background:var(--puits);border:1px solid var(--fin);padding:8px;margin-top:10px;user-select:text;-webkit-user-select:text}
 </style></head><body>
-<header><div id="etat"><b>MyDroidBot</b><span id="sta">Non connecté</span></div>
+<header><svg id="logo" viewBox="14 14 72 72" aria-hidden="true"><path d="M69.3 27A30 30 0 1 1 50 20" fill="none" stroke="#38bdf8" stroke-width="7"/><circle cx="61" cy="22.1" r="4.7" fill="#38bdf8"/><path d="M50 29.5L64.5 67L50 59.2L35.5 67Z" fill="#f59e0b"/></svg><div id="etat"><h1><svg role="img" aria-label="MyDroidBot" viewBox="0 -74 563 96"><path fill="#e6f1fb" d="M6.5 -70H19.1L39.9 -24.8H40.1L61 -70H73.6V0H60.5V-42.6H60.3L44.2 -9.8H35.8L19.8 -42.6H19.6V0H6.5ZM133.4 -49.8V11.4L122.6 22.1H96.4L87.1 12.9V6.1H100.3V9.1L102.2 11.1H116.8L120.2 7.6V-7.4L112.8 0H96.3L85.6 -10.8V-49.8H98.8V-14.7L102.2 -11.2H110.9L120.2 -21.1V-49.8Z"/><path fill="#38bdf8" d="M145.9 -70H190.7L202.7 -58V-12L190.7 0H145.9ZM184 -11.6 189.1 -16.7V-53.3L184 -58.4H159.5V-11.6ZM214.2 -49.8H226.4V-41.5L234.4 -49.8H248.6V-38.6H237.1L227.4 -28.6V0H214.2ZM254.1 -10.4V-39.4L264.4 -49.8H293L303.3 -39.4V-10.4L293 0H264.4ZM286.6 -11 290.1 -14.5V-35.3L286.6 -38.8H270.8L267.3 -35.3V-14.5L270.8 -11ZM313.8 -60.2V-66.6L318.4 -71.2H325.4L330 -66.6V-60.2L325.4 -55.6H318.4ZM315.3 -49.8H328.5V0H315.3ZM340.5 -10.4V-39.4L350.8 -49.8H370.6L376.5 -44.7V-71.4H389.7V0H377.3V-7.7L369.6 0H350.8ZM368.4 -11.2 376.5 -19.5V-32.5L369.7 -38.6H357.5L353.7 -34.7V-15.1L357.5 -11.2Z"/><path fill="#e6f1fb" d="M402.2 -70H446.1L456.1 -60V-40.4L452.1 -36.3L459.2 -29.1V-10.8L448.4 0H402.2ZM439.1 -40.7 442.7 -44.3V-55.1L439.2 -58.6H415.5V-40.7ZM441.5 -11.4 445.8 -15.7V-25.5L441.5 -29.8H415.5V-11.4ZM467.7 -10.4V-39.4L478 -49.8H506.6L516.9 -39.4V-10.4L506.6 0H478ZM500.2 -11 503.7 -14.5V-35.3L500.2 -38.8H484.4L480.9 -35.3V-14.5L484.4 -11ZM532.4 -10.2V-38.7H523.4V-49.8H532.6V-66H545.6V-49.8H560.8V-38.6H545.6V-14.5L549 -11.2H560.8V0H542.7Z"/></svg></h1><span id="sta">Non connecté</span></div>
 <button id="sim">Simuler</button><button id="con" class="pri">Connecter</button></header>
 <div id="msg" role="alert"></div>
 <div id="carte"><div id="ecran"><canvas id="cv" aria-label="Position estimée du droïde"></canvas>
