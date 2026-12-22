@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Roulis</title><meta name="theme-color" content="#12272b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#12272b;--pan:#1b373c;--line:#33565c;--txt:#eaf3ef;--mut:#a3bdbb;--acc:#f4c542;--ink:#1d2413;--stop:#d93a3a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:auto;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button{background:var(--pan);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 14px;cursor:pointer}
+button:active{background:var(--line)}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:var(--ink);border-color:var(--acc);font-weight:650}
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+#etat{flex:1;min-width:0}#etat b{display:block;font-size:18px;line-height:1.15}#etat span{font-size:13px;color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{margin:0 12px 8px;padding:9px 12px;border-radius:8px;background:#4a3a12;font-size:14px;user-select:text;-webkit-user-select:text}#msg:empty{display:none}
+#carte{flex:1;min-height:110px;margin:0 12px;border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden;background:#0e2024}
+#carte canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+main{padding:10px 12px;height:262px;overflow-y:auto}
+section[hidden]{display:none}
+.lig{display:flex;gap:10px;align-items:center}.lig+.lig{margin-top:10px}.lig>button{flex:1}
+label{display:block;font-size:14px;color:var(--mut)}label output{color:var(--txt);float:right}
+input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
+#pil{display:flex;gap:16px;align-items:center}#pil>div:last-child{flex:1;min-width:0}
+#joy{width:190px;height:190px;flex:none;border-radius:50%;background:var(--pan);border:2px solid var(--line);position:relative;touch-action:none}
+#joy::before{content:"avant";position:absolute;top:8px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut)}
+#pom{position:absolute;width:72px;height:72px;left:57px;top:57px;border-radius:50%;background:var(--acc);pointer-events:none}
+.cou{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.cou button{min-height:38px;padding:0;border-radius:8px;border:2px solid #ffffff40}
+.gri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gri button{min-height:56px;padding:0 4px}
+p{font-size:14px;color:var(--mut)}section p{margin-bottom:8px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
+nav button{border:0;border-radius:0;background:none;color:var(--mut);padding:0;font-size:14px;border-top:3px solid transparent}
+nav button[aria-selected=true]{color:var(--txt);border-top-color:var(--acc)}
+#stop{margin:0 12px 8px;min-height:56px;background:var(--stop);border-color:var(--stop);color:#fff;font-weight:750;font-size:19px}
+footer{padding-bottom:env(safe-area-inset-bottom)}
+#log{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:var(--mut);background:#0e2024;padding:8px;border-radius:8px;margin-top:10px;user-select:text;-webkit-user-select:text}
+</style></head><body>
+<header><div id="etat"><b>Roulis</b><span id="sta">Aucun droïde connecté</span></div>
+<button id="sim">Simuler</button><button id="con" class="pri">Connecter</button></header>
+<div id="msg" role="alert"></div>
+<div id="carte"><canvas id="cv" aria-label="Position estimée du droïde"></canvas></div>
+<main>
+<section id="s-piloter"><div id="pil"><div id="joy" role="application" aria-label="Manette de direction"><div id="pom"></div></div><div>
+<label>Vitesse max <output id="ovi">35 %</output><input type="range" id="vit" min="10" max="100" step="5" value="35"></label>
+<label>Lumière</label><div class="cou" id="cou"></div></div></div></section>
+<section id="s-cap" hidden><p>Placez-vous derrière le droïde. Tournez-le avec le curseur jusqu'à ce que son feu arrière bleu soit face à vous, puis validez.</p>
+<label>Rotation <output id="oca">0°</output><input type="range" id="cap" min="-180" max="180" value="0" step="3"></label>
+<div class="lig"><button id="capok" class="pri">Valider l'avant</button></div></section>
+<section id="s-tracer" hidden><p>Dessinez un trajet sur la carte, puis lancez-le. Les distances sont approximatives.</p>
+<label>Largeur de la carte <output id="ola">2 m</output><input type="range" id="lar" min="1" max="6" step="0.5" value="2"></label>
+<div class="lig"><button id="eff">Effacer</button><button id="go" class="pri" disabled>Lancer le trajet</button></div></section>
+<section id="s-gestes" hidden><div class="gri" id="ges"></div>
+<div class="lig" style="margin-top:10px"><button id="pat">Patrouille</button><button id="son" aria-pressed="true">Son activé</button></div>
+<p style="margin-top:8px">En patrouille, le droïde roule au hasard et fait demi-tour quand il heurte un obstacle. Gardez-le à l'œil.</p></section>
+<section id="s-infos" hidden><div class="lig"><button id="dod">Endormir</button><button id="cop">Copier le journal</button></div><div id="log"></div></section>
+</main>
+<footer style="display:flex;flex-direction:column"><button id="stop">STOP</button>
+<nav role="tablist" id="nav"></nav></footer>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---------- protocole Sphero v1 (BB-8) ---------- */
+const U=x=>`22bb746f-${x}-7554-2d6f-726568705327`;
+const S_RADIO=U('2bb0'),S_CMD=U('2ba0');
+let seq=0;
+function paquet(did,cid,data=[]){seq=(seq+1)&255;const c=[did,cid,seq,data.length+1,...data];
+  return new Uint8Array([255,255,...c,(~c.reduce((a,b)=>a+b,0))&255])}
+const hex=a=>[...a].map(b=>b.toString(16).padStart(2,'0')).join(' ');
+const journal=[];
+function log(t){journal.push(new Date().toLocaleTimeString('fr-FR')+' '+t);if(journal.length>250)journal.shift();
+  if(!$('s-infos').hidden)$('log').textContent=journal.slice(-60).reverse().join('\n')}
+let dev=null,chCmd=null,mode='off'; // off | sim | reel
+let file=[],slot=null,pompe=false,attente={};
+function envoyer(did,cid,data,cb){if(mode==='off')return;const p=paquet(did,cid,data);if(cb)attente[p[4]]=cb;file.push(p);pomper()}
+function rouler(v,h,etat=1){if(mode==='off')return;h=((Math.round(h)%360)+360)%360;
+  slot=[Math.max(0,Math.min(255,Math.round(v))),h>>8,h&255,etat];pomper()}
+async function pomper(){if(pompe)return;pompe=true;
+  try{while((slot||file.length)&&mode!=='off'){let p;
+    if(slot){p=paquet(2,0x30,slot);slot=null}else p=file.shift();
+    if(mode==='reel'){try{await chCmd.writeValueWithResponse(p)}catch(e){log('échec envoi '+hex(p)+' : '+e.message);if(!dev||!dev.gatt.connected)break}
+      if(p[3]!==0x30)log('→ '+hex(p))}
+    await wait(50)}}finally{pompe=false}}
+let tampon=[];
+function recevoir(o){tampon.push(...o);
+  while(tampon.length>=5){
+    if(tampon[0]!==255||(tampon[1]!==255&&tampon[1]!==254)){tampon.shift();continue}
+    const as=tampon[1]===254,n=as?(tampon[3]<<8|tampon[4]):tampon[4];
+    if(n<1||n>600){tampon.shift();continue}
+    if(tampon.length<5+n)break;
+    const q=tampon.slice(0,5+n);
+    if(((~q.slice(2,-1).reduce((a,b)=>a+b,0))&255)!==q[q.length-1]){tampon.shift();continue}
+    tampon.splice(0,5+n);const d=q.slice(5,-1);
+    if(as){log('← événement '+hex(q));if(q[2]===7)choc()}
+    else{if(q[2])log('← erreur '+q[2]+' (n° '+q[3]+')');const f=attente[q[3]];delete attente[q[3]];if(f&&!q[2])f(d)}}}
+function lumiere(r,g,b){envoyer(2,0x20,[r,g,b,0])}
+function feu(v){envoyer(2,0x21,[v])}
+function batterie(){envoyer(0,0x20,[],d=>{const e=['inconnue','en charge','correcte','faible','critique'][d[1]]||'inconnue';
+  $('sta').textContent=`${dev?dev.name:''} · batterie ${e} (${((d[2]<<8|d[3])/100).toFixed(1).replace('.',',')} V)`})}
+function preparer(){couleur=[0,90,255];lumiere(...couleur);feu(0);envoyer(2,2,[1]);
+  envoyer(2,0x34,[1000>>8,1000&255]);envoyer(2,0x37,[0,0,0,0x10]); // arrêt automatique 1 s sans ordre
+  envoyer(2,0x12,[1,64,64,80,80,80]);batterie()}
+async function connecter(){
+  if(mode!=='off')return deconnecter();
+  $('msg').textContent='';
+  if(!window.isSecureContext)return erreur("Le Bluetooth exige une adresse en https://. Mettez la page en ligne, puis ouvrez-la dans Chrome.");
+  if(!navigator.bluetooth)return erreur("Ce navigateur ne gère pas le Bluetooth. Ouvrez la page dans Chrome sur Android ou sur PC.");
+  $('con').disabled=$('sim').disabled=true;
+  try{
+    dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'BB-'}],optionalServices:[S_RADIO,S_CMD]});
+    $('sta').textContent='Connexion à '+dev.name+'…';
+    dev.ongattserverdisconnected=()=>{log('liaison coupée');if(mode==='reel'){fin();erreur('Le droïde s\'est déconnecté. Réveillez-le, puis reconnectez-le.')}};
+    let g;for(let i=1;;i++){try{g=await dev.gatt.connect();break}catch(e){log('essai '+i+' : '+e.message);if(i===3)throw e;await wait(700)}}
+    const r=await g.getPrimaryService(S_RADIO),c=await g.getPrimaryService(S_CMD);
+    const ecrit=async(u,o,n)=>{await (await r.getCharacteristic(U(u))).writeValueWithResponse(new Uint8Array(o));log(n+' ok')};
+    await ecrit('2bbd',[...'011i3'].map(x=>x.charCodeAt(0)),'déverrouillage');
+    await ecrit('2bb2',[7],'puissance');await ecrit('2bbf',[1],'réveil');
+    const rep=await c.getCharacteristic(U('2ba6'));
+    rep.oncharacteristicvaluechanged=e=>recevoir(new Uint8Array(e.target.value.buffer));
+    await rep.startNotifications();chCmd=await c.getCharacteristic(U('2ba1'));
+    debut('reel',dev.name);preparer();chant('oui');
+  }catch(e){log('connexion : '+e.name+' '+e.message);
+    if(dev&&dev.gatt.connected)dev.gatt.disconnect();fin();
+    if(e.name!=='NotFoundError')erreur('Connexion impossible : '+e.message+'. Posez le droïde sur son socle pour le réveiller, puis réessayez.')
+  }finally{$('con').disabled=$('sim').disabled=false}}
+function debut(m,nom){mode=m;file=[];slot=null;tampon=[];attente={};pos={x:0,y:0};trace=[];
+  $('con').textContent='Déconnecter';$('sim').hidden=true;$('sta').textContent=nom;
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+function fin(){annuler();mode='off';chCmd=null;file=[];slot=null;cible.v=0;$('con').textContent='Connecter';$('sim').hidden=false;$('sta').textContent='Aucun droïde connecté'}
+async function deconnecter(){stop();if(mode==='reel'){await wait(250);const d=dev;fin();d.gatt.disconnect()}else fin()}
+function erreur(t){$('msg').textContent=t;log(t)}
+/* ---------- conduite ---------- */
+const cible={v:0,h:0};let couleur=[0,90,255],jeton=0,pos={x:0,y:0},trace=[],auto=false,dernierChoc=0;
+const K=.006; // m/s par unité de vitesse : estimation
+const vmax=()=>255*$('vit').value/100;
+function annuler(){jeton++;auto=false;$('pat').textContent='Patrouille'}
+function stop(){annuler();cible.v=0;rouler(0,cible.h,0);
+  if(mode==='reel')setTimeout(()=>{if(!cible.v)rouler(0,cible.h,0)},150)}
+function choc(){const t=performance.now();if(t-dernierChoc<700)return;dernierChoc=t;
+  chant('choc');lumiere(255,30,0);setTimeout(()=>lumiere(...couleur),350);
+  if(auto){cible.h=(cible.h+140+Math.random()*80)%360;auto=t+1200+Math.random()*1500}}
+setInterval(()=>{if(cible.v>0)rouler(cible.v,cible.h)},120);
+setInterval(()=>{if(mode==='reel'&&!document.hidden)batterie()},60000);
+async function lancer(f){if(!pret())return;stop();const j=++jeton;
+  const o={ok:()=>j===jeton&&mode!=='off',va:async(v,h,ms)=>{if(!o.ok())throw 0;cible.v=v;cible.h=((h%360)+360)%360;rouler(v,h);await wait(ms);if(!o.ok())throw 0},lum:(...c)=>{if(o.ok())lumiere(...c)}};
+  try{await f(o,cible.h)}catch(e){if(e!==0)log('erreur '+e.message)}
+  if(j===jeton){cible.v=0;rouler(0,cible.h,0);lumiere(...couleur)}}
+function pret(){if(mode==='off'){erreur('Connectez le droïde, ou touchez Simuler pour essayer sans lui.');return false}$('msg').textContent='';return true}
+const G={
+ 'Oui':['oui',async(o,h)=>{for(let i=0;i<3;i++){await o.va(45,h,170);await o.va(45,h+180,170)}await o.va(0,h,100)}],
+ 'Non':['non',async(o,h)=>{for(let i=0;i<3;i++){await o.va(0,h-45,230);await o.va(0,h+45,230)}await o.va(0,h,200)}],
+ 'Tourner':['joie',async(o,h)=>{for(let i=1;i<=24;i++)await o.va(0,h+i*30,70)}],
+ 'Joie':['joie',async(o,h)=>{for(let i=0;i<8;i++){o.lum(...[[255,190,0],[0,220,90],[0,120,255],[230,0,200]][i%4]);await o.va(40,h+i*90,240)}await o.va(0,h,100)}],
+ 'Peur':['peur',async(o,h)=>{o.lum(120,0,255);await o.va(130,h+180,500);for(let i=0;i<8;i++)await o.va(0,h+(i%2?14:-14),80);await o.va(0,h,100)}],
+ 'Alarme':['alarme',async(o,h)=>{for(let i=0;i<8;i++){o.lum(...(i%2?[0,0,0]:[255,0,0]));await o.va(0,h+(i%2?25:-25),260)}await o.va(0,h,100)}],
+ 'Huit':['oui',async(o,h)=>{for(let i=0;i<=24;i++)await o.va(75,h+i*15,120);for(let i=0;i<=24;i++)await o.va(75,h-i*15,120)}],
+ 'Carré':['oui',async(o,h)=>{for(let i=0;i<4;i++){await o.va(80,h+i*90,900);await o.va(0,h+i*90+90,350)}}],
+ 'Chanter':['chanson',async(o,h)=>{for(let i=0;i<6;i++){o.lum(...[[0,200,255],[255,120,0]][i%2]);await o.va(0,h+(i%2?20:-20),280)}await o.va(0,h,100)}]};
+for(const n in G){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!pret())return;chant(G[n][0]);lancer(G[n][1])};$('ges').append(b)}
+$('pat').onclick=()=>{if(auto)return stop();if(!pret())return;stop();auto=1;$('pat').textContent='Arrêter la patrouille'};
+setInterval(()=>{if(!auto)return;const t=performance.now();cible.v=vmax()*.7;if(t>auto){cible.h=(cible.h+Math.random()*160-80+360)%360;auto=t+1500+Math.random()*2500;if(Math.random()<.4)chant('oui')}},150);
+/* ---------- sons originaux, synthétisés ---------- */
+let ac,sonOn=true;
+function chant(n){if(!sonOn)return;try{ac=ac||new AudioContext();ac.resume();
+  const M={oui:[[500,900,.1],[900,1300,.12]],non:[[700,450,.16],[600,350,.2]],joie:[[600,1200,.09],[1200,800,.08],[900,1700,.12],[1700,1500,.1]],
+   peur:[[1500,700,.25],[900,1100,.06],[900,1100,.06],[900,1100,.06]],alarme:[[800,1300,.24],[800,1300,.24],[800,1300,.24],[800,1300,.24]],choc:[[1100,300,.15]],
+   chanson:Array.from({length:9},()=>{const f=[523,587,659,784,880,1047][Math.random()*6|0];return[f*.96,f,.17]})}[n];
+  let t=ac.currentTime+.02;for(const[a,b,d]of M){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.012);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d+.02}}catch(e){}}
+$('son').onclick=()=>{sonOn=!sonOn;$('son').textContent=sonOn?'Son activé':'Son coupé';$('son').setAttribute('aria-pressed',sonOn)};
+/* ---------- manette ---------- */
+let doigt=null;
+function tirer(e){const r=$('joy').getBoundingClientRect(),R=r.width/2;let x=e.clientX-r.left-R,y=e.clientY-r.top-R,d=Math.hypot(x,y),m=R-30;
+  if(d>m){x*=m/d;y*=m/d;d=m}$('pom').style.transform=`translate(${x}px,${y}px)`;
+  const f=d/m;if(f<.15){if(cible.v){cible.v=0;rouler(0,cible.h,0)}return}
+  cible.h=(Math.atan2(x,-y)*180/Math.PI+360)%360;cible.v=Math.max(20,vmax()*(f-.15)/.85)}
+$('joy').onpointerdown=e=>{if(doigt!==null||!pret())return;annuler();doigt=e.pointerId;$('joy').setPointerCapture(doigt);tirer(e)};
+$('joy').onpointermove=e=>{if(e.pointerId===doigt)tirer(e)};
+$('joy').onpointerup=$('joy').onpointercancel=$('joy').onlostpointercapture=e=>{if(e.pointerId!==doigt)return;doigt=null;$('pom').style.transform='';stop()};
+$('vit').oninput=()=>$('ovi').textContent=$('vit').value+' %';
+[['Bleu',0,90,255],['Cyan',0,220,220],['Vert',0,220,70],['Jaune',255,190,0],['Rouge',255,20,0],['Violet',150,0,255],['Blanc',255,255,255],['Éteint',0,0,0]].forEach(([n,...c])=>{const b=document.createElement('button');b.style.background=`rgb(${c})`;b.ariaLabel=b.title=n;b.onclick=()=>{if(pret()){couleur=c;lumiere(...c)}};$('cou').append(b)});
+/* ---------- cap ---------- */
+$('cap').oninput=()=>{$('oca').textContent=$('cap').value+'°';if(mode!=='off'){cible.v=0;cible.h=(+$('cap').value+360)%360;rouler(0,cible.h,1)}};
+$('capok').onclick=()=>{if(!pret())return;rouler(0,cible.h,0);setTimeout(()=>{onglet('piloter');envoyer(2,1,[0,0]);cible.h=0;$('cap').value=0;$('oca').textContent='0°';chant('oui')},200)};
+/* ---------- carte ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');let W=1,H=1,dessin=[],enDessin=false;
+new ResizeObserver(()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}).observe(cv);
+const ech=()=>W/+$('lar').value;let t0=performance.now();
+function image(t){const dt=Math.min(.1,(t-t0)/1000);t0=t;const e=ech(),a=cible.h*Math.PI/180;
+  if(mode!=='off'&&cible.v){pos.x+=Math.sin(a)*cible.v*K*dt;pos.y-=Math.cos(a)*cible.v*K*dt;
+    const bx=W/2/e-.05,by=H/2/e-.05,hors=Math.abs(pos.x)>bx||Math.abs(pos.y)>by;
+    pos.x=Math.max(-bx,Math.min(bx,pos.x));pos.y=Math.max(-by,Math.min(by,pos.y));if(hors&&mode==='sim')choc();
+    trace.push({...pos});if(trace.length>500)trace.shift()}
+  cx.clearRect(0,0,W,H);cx.strokeStyle='#1d3d43';cx.lineWidth=1;cx.beginPath();const g=e/2;
+  for(let x=W/2%g;x<W;x+=g){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=H/2%g;y<H;y+=g){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
+  const ligne=(l,c,w)=>{if(l.length<2)return;cx.strokeStyle=c;cx.lineWidth=w;cx.lineJoin=cx.lineCap='round';cx.beginPath();l.forEach((p,i)=>cx[i?'lineTo':'moveTo'](W/2+p.x*e,H/2+p.y*e));cx.stroke()};
+  ligne(trace,'#5f9298',2);ligne(dessin,'#f4c542',4);
+  cx.save();cx.translate(W/2+pos.x*e,H/2+pos.y*e);cx.rotate(a);cx.globalAlpha=mode==='off'?.4:1;
+  cx.fillStyle=`rgb(${couleur})`;cx.strokeStyle='#eaf3ef';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(0,-17);cx.lineTo(12,12);cx.lineTo(0,6);cx.lineTo(-12,12);cx.closePath();cx.fill();cx.stroke();cx.restore();
+  requestAnimationFrame(image)}
+requestAnimationFrame(image);
+const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-W/2)/ech(),y:(e.clientY-r.top-H/2)/ech()}};
+cv.onpointerdown=e=>{if($('s-tracer').hidden)return;stop();cv.setPointerCapture(e.pointerId);dessin=[pt(e)];enDessin=true;$('go').disabled=true};
+cv.onpointermove=e=>{if(!enDessin)return;const p=pt(e),q=dessin[dessin.length-1];if(Math.hypot(p.x-q.x,p.y-q.y)>.06)dessin.push(p)};
+cv.onpointerup=cv.onpointercancel=()=>{enDessin=false;$('go').disabled=dessin.length<2};
+$('lar').oninput=()=>{$('ola').textContent=(''+$('lar').value).replace('.',',')+' m';dessin=[];$('go').disabled=true};
+$('eff').onclick=()=>{stop();dessin=[];trace=[];pos={x:0,y:0};$('go').disabled=true};
+$('go').onclick=()=>lancer(async o=>{pos={...dessin[0]};trace=[];const v=Math.min(110,Math.max(40,vmax()*.8)),l=dessin.slice();
+  for(let i=1;i<l.length;i++){const x=l[i].x-pos.x,y=l[i].y-pos.y;await o.va(v,Math.atan2(x,-y)*180/Math.PI,Math.hypot(x,y)/(v*K)*1000)}});
+/* ---------- onglets et sécurité ---------- */
+function onglet(n){if(n!=='piloter'&&doigt!==null)return;for(const b of $('nav').children)b.setAttribute('aria-selected',b.dataset.n===n);
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+n);feu(n==='cap'?255:0);if(n==='infos')log('journal ouvert');if(n!=='gestes')stop()}
+[['piloter','Piloter'],['cap','Avant'],['tracer','Tracer'],['gestes','Gestes'],['infos','Infos']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.n=n;b.setAttribute('role','tab');b.onclick=()=>onglet(n);$('nav').append(b)});
+onglet('piloter');
+$('stop').onpointerdown=$('stop').onclick=stop;$('con').onclick=connecter;
+$('sim').onclick=()=>{$('msg').textContent='';debut('sim','Simulation, aucun droïde relié')};
+$('dod').onclick=async()=>{if(!pret())return;stop();await wait(250);envoyer(0,0x22,[0,0,0,0,0]);await wait(400);deconnecter()};
+$('cop').onclick=async()=>{try{await navigator.clipboard.writeText(navigator.userAgent+'\n'+journal.join('\n'));$('cop').textContent='Copié'}catch(e){$('cop').textContent='Copie refusée'}setTimeout(()=>$('cop').textContent='Copier le journal',1500)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});addEventListener('pagehide',stop);
+document.oncontextmenu=e=>{if(!$('log').contains(e.target))e.preventDefault()};
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
