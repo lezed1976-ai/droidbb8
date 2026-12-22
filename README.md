@@ -9,7 +9,10 @@ Projet personnel non officiel, sans lien avec Sphero, Disney ou Lucasfilm.
 - Joystick, vitesse maximale et couleur des lumières
 - Réglage de l'avant du droïde
 - Trajet dessiné au doigt (distances approximatives)
-- Gestes, sons et patrouille
+- 15 gestes avec sons, et patrouille autonome
+- Éditeur pour créer ses propres gestes
+- Commandes vocales en français (Chrome envoie la voix à son service de reconnaissance ; Internet nécessaire)
+- Réglage de la sensibilité aux chocs et des distances
 - Bouton STOP toujours visible
 - Mode simulation, sans droïde
 
@@ -24,7 +27,7 @@ La page doit être ouverte en `https://` : le Bluetooth ne fonctionne pas depuis
 
 ## État
 
-Première version, testée avec un droïde simulé. Les essais sur un vrai BB-8 restent à faire.
+La connexion et les commandes de base fonctionnent sur un vrai BB-8. Les commandes vocales, l'éditeur de gestes et la nouvelle patrouille n'ont été testés qu'avec un droïde simulé.
 
 ## Crédit
 

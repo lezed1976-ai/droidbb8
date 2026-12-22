@@ -30,10 +30,15 @@ input[type=range]{width:100%;height:34px;accent-color:var(--acc)}
 .cou{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}.cou button{min-height:38px;padding:0;border-radius:8px;border:2px solid #ffffff40}
 .gri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gri button{min-height:56px;padding:0 4px}
 p{font-size:14px;color:var(--mut)}section p{margin-bottom:8px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line)}
 nav button{border:0;border-radius:0;background:none;color:var(--mut);padding:0;font-size:14px;border-top:3px solid transparent}
 nav button[aria-selected=true]{color:var(--txt);border-top-color:var(--acc)}
-#stop{margin:0 12px 8px;min-height:56px;background:var(--stop);border-color:var(--stop);color:#fff;font-weight:750;font-size:19px}
+#bas{display:flex;gap:10px;margin:0 12px 8px}#voix{min-width:92px;min-height:56px}#voix[aria-pressed=true]{background:var(--acc);color:var(--ink);font-weight:650}
+#dit{margin:0 12px 8px;font-size:14px;color:var(--mut)}#dit:empty{display:none}
+body.grand #carte{display:none}body.grand main{flex:1;height:auto;min-height:0}
+select,input[type=text],input[type=number]{background:#0e2024;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px;font:inherit;color:inherit;min-width:0;user-select:text;-webkit-user-select:text}
+.eta{display:grid;grid-template-columns:1fr 44px 44px 44px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.eta button{padding:0;min-height:44px}.eta .par{grid-column:1/-1}
+#stop{flex:1;min-height:56px;background:var(--stop);border-color:var(--stop);color:#fff;font-weight:750;font-size:19px}
 footer{padding-bottom:env(safe-area-inset-bottom)}
 #log{font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;color:var(--mut);background:#0e2024;padding:8px;border-radius:8px;margin-top:10px;user-select:text;-webkit-user-select:text}
 </style></head><body>
@@ -51,12 +56,20 @@ footer{padding-bottom:env(safe-area-inset-bottom)}
 <section id="s-tracer" hidden><p>Dessinez un trajet sur la carte, puis lancez-le. Les distances sont approximatives.</p>
 <label>Largeur de la carte <output id="ola">2 m</output><input type="range" id="lar" min="1" max="6" step="0.5" value="2"></label>
 <div class="lig"><button id="eff">Effacer</button><button id="go" class="pri" disabled>Lancer le trajet</button></div></section>
-<section id="s-gestes" hidden><div class="gri" id="ges"></div>
-<div class="lig" style="margin-top:10px"><button id="pat">Patrouille</button><button id="son" aria-pressed="true">Son activé</button></div>
-<p style="margin-top:8px">En patrouille, le droïde roule au hasard et fait demi-tour quand il heurte un obstacle. Gardez-le à l'œil.</p></section>
-<section id="s-infos" hidden><div class="lig"><button id="dod">Endormir</button><button id="cop">Copier le journal</button></div><div id="log"></div></section>
+<section id="s-gestes" hidden><div class="lig" style="margin-bottom:10px"><button id="pat">Patrouille</button><button id="son" aria-pressed="true">Son activé</button></div>
+<div class="gri" id="ges"></div><div class="gri" id="mes" style="margin-top:8px"></div>
+<p style="margin-top:8px">En patrouille, le droïde explore seul et s'écarte des obstacles qu'il heurte. Gardez-le à l'œil.</p></section>
+<section id="s-creer" hidden><div class="lig"><select id="liste" aria-label="Geste à modifier" style="flex:1"></select><button id="nouv" style="flex:none">Nouveau</button></div>
+<div class="lig"><input type="text" id="nom" maxlength="24" aria-label="Nom du geste" placeholder="Nom du geste" style="flex:1"><label style="flex:none">Répéter <input type="number" id="rep" min="1" max="10" value="1" style="width:64px"></label></div>
+<div id="etapes"></div><div class="gri" id="ajout" style="margin-top:10px"></div>
+<div class="lig" style="margin-top:10px"><button id="suppr">Supprimer</button><button id="jouer" class="pri">Jouer</button></div>
+<p style="margin-top:8px">Enregistré automatiquement sur ce téléphone. Le geste apparaît dans l'onglet Gestes et se lance aussi à la voix, par son nom.</p></section>
+<section id="s-infos" hidden><label>Sensibilité aux chocs <output id="ose"></output><input type="range" id="sen" min="1" max="5" value="3"></label>
+<label>Distance parcourue (trajets) <output id="oco"></output><input type="range" id="cor" min="40" max="250" step="5" value="100"></label>
+<p>S'il va trop loin, baissez la distance ; s'il s'arrête trop tôt, augmentez-la.</p>
+<p><b>À la voix :</b> avance, recule, « avance 3 secondes », tourne à gauche ou à droite, demi-tour, plus vite, moins vite, une couleur, patrouille, stop, ou le nom d'un geste.</p><div class="lig"><button id="dod">Endormir</button><button id="cop">Copier le journal</button></div><div id="log"></div></section>
 </main>
-<footer style="display:flex;flex-direction:column"><button id="stop">STOP</button>
+<footer style="display:flex;flex-direction:column"><div id="dit" aria-live="polite"></div><div id="bas"><button id="voix" aria-pressed="false">Voix</button><button id="stop">STOP</button></div>
 <nav role="tablist" id="nav"></nav></footer>
 <script>
 'use strict';
@@ -100,7 +113,8 @@ function batterie(){envoyer(0,0x20,[],d=>{const e=['inconnue','en charge','corre
   $('sta').textContent=`${dev?dev.name:''} · batterie ${e} (${((d[2]<<8|d[3])/100).toFixed(1).replace('.',',')} V)`})}
 function preparer(){couleur=[0,90,255];lumiere(...couleur);feu(0);envoyer(2,2,[1]);
   envoyer(2,0x34,[1000>>8,1000&255]);envoyer(2,0x37,[0,0,0,0x10]); // arrêt automatique 1 s sans ordre
-  envoyer(2,0x12,[1,64,64,80,80,80]);batterie()}
+  sensibilite();batterie()}
+function sensibilite(){const t=[140,100,64,45,30][$('sen').value-1];envoyer(2,0x12,[1,t,t,t,t,60])}
 async function connecter(){
   if(mode!=='off')return deconnecter();
   $('msg').textContent='';
@@ -131,20 +145,21 @@ function fin(){annuler();mode='off';chCmd=null;file=[];slot=null;cible.v=0;$('co
 async function deconnecter(){stop();if(mode==='reel'){await wait(250);const d=dev;fin();d.gatt.disconnect()}else fin()}
 function erreur(t){$('msg').textContent=t;log(t)}
 /* ---------- conduite ---------- */
-const cible={v:0,h:0};let couleur=[0,90,255],jeton=0,pos={x:0,y:0},trace=[],auto=false,dernierChoc=0;
-const K=.006; // m/s par unité de vitesse : estimation
+const cible={v:0,h:0};let couleur=[0,90,255],jeton=0,pos={x:0,y:0},trace=[],auto=false,dernierChoc=0,heurt=false,arriere=false; // arriere : interrompu en marche arrière
+let K=.006; // m/s par unité de vitesse : estimation, corrigée par le réglage de distance
+const garde={lire(k,d){try{const v=JSON.parse(localStorage.getItem('roulis-'+k));return v===null?d:v}catch(e){return d}},ecrire(k,v){try{localStorage.setItem('roulis-'+k,JSON.stringify(v))}catch(e){}}};
 const vmax=()=>255*$('vit').value/100;
 function annuler(){jeton++;auto=false;$('pat').textContent='Patrouille'}
 function stop(){annuler();cible.v=0;rouler(0,cible.h,0);
   if(mode==='reel')setTimeout(()=>{if(!cible.v)rouler(0,cible.h,0)},150)}
 function choc(){const t=performance.now();if(t-dernierChoc<700)return;dernierChoc=t;
   chant('choc');lumiere(255,30,0);setTimeout(()=>lumiere(...couleur),350);
-  if(auto){cible.h=(cible.h+140+Math.random()*80)%360;auto=t+1200+Math.random()*1500}}
+  if(auto)heurt=true}
 setInterval(()=>{if(cible.v>0)rouler(cible.v,cible.h)},120);
 setInterval(()=>{if(mode==='reel'&&!document.hidden)batterie()},60000);
-async function lancer(f){if(!pret())return;stop();const j=++jeton;
+async function lancer(f){if(!pret())return;stop();const j=++jeton,h0=cible.h+(arriere?180:0);arriere=false;
   const o={ok:()=>j===jeton&&mode!=='off',va:async(v,h,ms)=>{if(!o.ok())throw 0;cible.v=v;cible.h=((h%360)+360)%360;rouler(v,h);await wait(ms);if(!o.ok())throw 0},lum:(...c)=>{if(o.ok())lumiere(...c)}};
-  try{await f(o,cible.h)}catch(e){if(e!==0)log('erreur '+e.message)}
+  try{await f(o,h0)}catch(e){if(e!==0)log('erreur '+e.message)}
   if(j===jeton){cible.v=0;rouler(0,cible.h,0);lumiere(...couleur)}}
 function pret(){if(mode==='off'){erreur('Connectez le droïde, ou touchez Simuler pour essayer sans lui.');return false}$('msg').textContent='';return true}
 const G={
@@ -156,15 +171,38 @@ const G={
  'Alarme':['alarme',async(o,h)=>{for(let i=0;i<8;i++){o.lum(...(i%2?[0,0,0]:[255,0,0]));await o.va(0,h+(i%2?25:-25),260)}await o.va(0,h,100)}],
  'Huit':['oui',async(o,h)=>{for(let i=0;i<=24;i++)await o.va(75,h+i*15,120);for(let i=0;i<=24;i++)await o.va(75,h-i*15,120)}],
  'Carré':['oui',async(o,h)=>{for(let i=0;i<4;i++){await o.va(80,h+i*90,900);await o.va(0,h+i*90+90,350)}}],
+ 'Danse':['danse',async(o,h)=>{const c=[[255,0,120],[0,220,255],[255,190,0],[120,0,255]];for(let i=0;i<16;i++){o.lum(...c[i%4]);const m=i>>2;
+   if(m===0)await o.va(0,h+(i%2?40:-40),250);else if(m===1)await o.va(50,h+(i%2?90:270),250);else if(m===2){await o.va(0,h+i*90,125);await o.va(0,h+i*90+45,125)}else await o.va(50,h+(i%2?0:180),250)}await o.va(0,h,100)}],
+ 'Zigzag':['joie',async(o,h)=>{for(let i=0;i<6;i++)await o.va(80,h+(i%2?45:-45),420)}],
+ 'Spirale':['question',async(o,h)=>{for(let i=0;i<48;i++)await o.va(35+i*1.5,h+=30-i*.4,100)}],
+ 'Rire':['rire',async(o,h)=>{o.lum(255,190,0);for(let i=0;i<10;i++)await o.va(0,h+(i%2?12:-12),90);await o.va(0,h,100)}],
+ 'Fâché':['fache',async(o,h)=>{o.lum(255,0,0);for(let i=0;i<4;i++){await o.va(0,h+(i%2?35:-35),140)}await o.va(120,h,350);await o.va(0,h,500)}],
+ 'Dodo':['dodo',async(o,h)=>{for(let i=10;i>=0;i--){o.lum(0,i*3,i*12);await o.va(0,h+(i%2?10:-10),420)}await o.va(0,h,1200)}],
  'Chanter':['chanson',async(o,h)=>{for(let i=0;i<6;i++){o.lum(...[[0,200,255],[255,120,0]][i%2]);await o.va(0,h+(i%2?20:-20),280)}await o.va(0,h,100)}]};
 for(const n in G){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(!pret())return;chant(G[n][0]);lancer(G[n][1])};$('ges').append(b)}
-$('pat').onclick=()=>{if(auto)return stop();if(!pret())return;stop();auto=1;$('pat').textContent='Arrêter la patrouille'};
-setInterval(()=>{if(!auto)return;const t=performance.now();cible.v=vmax()*.7;if(t>auto){cible.h=(cible.h+Math.random()*160-80+360)%360;auto=t+1500+Math.random()*2500;if(Math.random()<.4)chant('oui')}},150);
+function jouerGeste(n){if(!pret())return;chant(G[n][0]);lancer(G[n][1])}
+async function patrouille(o,h){const R=Math.random,chocs=[];heurt=false;
+  const humeurs=[[0,90,255],[0,220,160],[255,170,0],[150,0,255]];
+  for(;;){const d=R();
+    if(d<.6){ // rouler en courbe douce
+      const n=8+R()*16|0,v=vmax()*(.45+R()*.4);let c=R()*8-4;
+      for(let i=0;i<n&&!heurt;i++){h+=c;if(R()<.15)c=R()*8-4;await o.va(v,h,150)}
+    }else if(d<.8){ // s'arrêter et regarder autour
+      chant('question');for(const x of[-50,50,-25,0]){await o.va(0,h+x,380);if(heurt)break}
+    }else if(d<.9){o.lum(...humeurs[R()*4|0]);chant(R()<.5?'chanson':'oui');await o.va(0,h,700)
+    }else{chant('joie');for(let i=1;i<=12&&!heurt;i++)await o.va(0,h+i*30,70)}
+    if(heurt){const t=performance.now();chocs.push(t);while(chocs[0]<t-9000)chocs.shift();
+      if(chocs.length>=3){chocs.length=0;chant('fache');for(let i=0;i<4;i++){o.lum(255,0,0);await o.va(0,h+(i%2?25:-25),160);o.lum(0,0,0)}o.lum(...couleur)}
+      h+=140+R()*80;await o.va(0,h,350);heurt=false;await o.va(vmax()*.6,h,900)}
+    else if(R()<.35)h+=R()*140-70}}
+function patrouiller(){if(!pret())return;lancer(patrouille);auto=true;$('pat').textContent='Arrêter la patrouille'}
+$('pat').onclick=()=>auto?stop():patrouiller();
 /* ---------- sons originaux, synthétisés ---------- */
 let ac,sonOn=true;
 function chant(n){if(!sonOn)return;try{ac=ac||new AudioContext();ac.resume();
   const M={oui:[[500,900,.1],[900,1300,.12]],non:[[700,450,.16],[600,350,.2]],joie:[[600,1200,.09],[1200,800,.08],[900,1700,.12],[1700,1500,.1]],
-   peur:[[1500,700,.25],[900,1100,.06],[900,1100,.06],[900,1100,.06]],alarme:[[800,1300,.24],[800,1300,.24],[800,1300,.24],[800,1300,.24]],choc:[[1100,300,.15]],
+   peur:[[1500,700,.25],[900,1100,.06],[900,1100,.06],[900,1100,.06]],question:[[600,650,.1],[700,1250,.2]],rire:[[900,700,.08],[950,720,.08],[1000,740,.08],[950,700,.08],[1100,800,.14]],fache:[[320,220,.14],[380,200,.2],[300,170,.25]],dodo:[[700,500,.4],[560,400,.45],[440,280,.6]],
+   danse:[330,0,392,440,330,0,494,440,330,0,392,440,587,494,440,392].map(f=>f?[f*2,f*2,.23]:[60,50,.23]),alarme:[[800,1300,.24],[800,1300,.24],[800,1300,.24],[800,1300,.24]],choc:[[1100,300,.15]],
    chanson:Array.from({length:9},()=>{const f=[523,587,659,784,880,1047][Math.random()*6|0];return[f*.96,f,.17]})}[n];
   let t=ac.currentTime+.02;for(const[a,b,d]of M){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);
    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.012);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d+.02}}catch(e){}}
@@ -174,18 +212,18 @@ let doigt=null;
 function tirer(e){const r=$('joy').getBoundingClientRect(),R=r.width/2;let x=e.clientX-r.left-R,y=e.clientY-r.top-R,d=Math.hypot(x,y),m=R-30;
   if(d>m){x*=m/d;y*=m/d;d=m}$('pom').style.transform=`translate(${x}px,${y}px)`;
   const f=d/m;if(f<.15){if(cible.v){cible.v=0;rouler(0,cible.h,0)}return}
-  cible.h=(Math.atan2(x,-y)*180/Math.PI+360)%360;cible.v=Math.max(20,vmax()*(f-.15)/.85)}
+  arriere=false;cible.h=(Math.atan2(x,-y)*180/Math.PI+360)%360;cible.v=Math.max(20,vmax()*(f-.15)/.85)}
 $('joy').onpointerdown=e=>{if(doigt!==null||!pret())return;annuler();doigt=e.pointerId;$('joy').setPointerCapture(doigt);tirer(e)};
 $('joy').onpointermove=e=>{if(e.pointerId===doigt)tirer(e)};
 $('joy').onpointerup=$('joy').onpointercancel=$('joy').onlostpointercapture=e=>{if(e.pointerId!==doigt)return;doigt=null;$('pom').style.transform='';stop()};
 $('vit').oninput=()=>$('ovi').textContent=$('vit').value+' %';
 [['Bleu',0,90,255],['Cyan',0,220,220],['Vert',0,220,70],['Jaune',255,190,0],['Rouge',255,20,0],['Violet',150,0,255],['Blanc',255,255,255],['Éteint',0,0,0]].forEach(([n,...c])=>{const b=document.createElement('button');b.style.background=`rgb(${c})`;b.ariaLabel=b.title=n;b.onclick=()=>{if(pret()){couleur=c;lumiere(...c)}};$('cou').append(b)});
 /* ---------- cap ---------- */
-$('cap').oninput=()=>{$('oca').textContent=$('cap').value+'°';if(mode!=='off'){cible.v=0;cible.h=(+$('cap').value+360)%360;rouler(0,cible.h,1)}};
+$('cap').oninput=()=>{$('oca').textContent=$('cap').value+'°';if(mode!=='off'){arriere=false;cible.v=0;cible.h=(+$('cap').value+360)%360;rouler(0,cible.h,1)}};
 $('capok').onclick=()=>{if(!pret())return;rouler(0,cible.h,0);setTimeout(()=>{onglet('piloter');envoyer(2,1,[0,0]);cible.h=0;$('cap').value=0;$('oca').textContent='0°';chant('oui')},200)};
 /* ---------- carte ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=1,H=1,dessin=[],enDessin=false;
-new ResizeObserver(()=>{const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}).observe(cv);
+new ResizeObserver(()=>{const d=devicePixelRatio||1;if(!cv.clientWidth)return;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}).observe(cv);
 const ech=()=>W/+$('lar').value;let t0=performance.now();
 function image(t){const dt=Math.min(.1,(t-t0)/1000);t0=t;const e=ech(),a=cible.h*Math.PI/180;
   if(mode!=='off'&&cible.v){pos.x+=Math.sin(a)*cible.v*K*dt;pos.y-=Math.cos(a)*cible.v*K*dt;
@@ -208,16 +246,85 @@ $('lar').oninput=()=>{$('ola').textContent=(''+$('lar').value).replace('.',',')+
 $('eff').onclick=()=>{stop();dessin=[];trace=[];pos={x:0,y:0};$('go').disabled=true};
 $('go').onclick=()=>lancer(async o=>{pos={...dessin[0]};trace=[];const v=Math.min(110,Math.max(40,vmax()*.8)),l=dessin.slice();
   for(let i=1;i<l.length;i++){const x=l[i].x-pos.x,y=l[i].y-pos.y;await o.va(v,Math.atan2(x,-y)*180/Math.PI,Math.hypot(x,y)/(v*K)*1000)}});
+/* ---------- éditeur de gestes ---------- */
+const COUL={bleu:[0,90,255],cyan:[0,220,220],vert:[0,220,70],jaune:[255,190,0],orange:[255,90,0],rouge:[255,20,0],rose:[255,0,120],violet:[150,0,255],blanc:[255,255,255],'éteint':[0,0,0]};
+const SONS={oui:'Oui',non:'Non',question:'Question',joie:'Joie',rire:'Rire',peur:'Peur',fache:'Fâché',alarme:'Alarme',danse:'Danse',chanson:'Chanson',dodo:'Dodo'};
+const curseur=(e,k,t,a,b,p,u)=>{const l=document.createElement('label'),o=document.createElement('output'),i=document.createElement('input');const m=()=>o.textContent=(''+e[k]).replace('.',',')+u;
+  l.append(t+' ',o,i);Object.assign(i,{type:'range',min:a,max:b,step:p});i.value=e[k];m();i.oninput=()=>{e[k]=+i.value;m();sauver()};return l};
+const choix=(e,k,t,l)=>{const s=document.createElement('select');s.ariaLabel=t;s.style.width='100%';for(const[v,n]of l)s.append(new Option(n,v));s.value=e[k];s.onchange=()=>{e[k]=s.value;sauver();if(k==='s')chant(e[k])};return[s]};
+const mouv=e=>[curseur(e,'d','Durée',.2,5,.1,' s'),curseur(e,'v','Vitesse',10,100,5,' %')];
+const T={av:['Avancer',{d:1,v:35},mouv],re:['Reculer',{d:1,v:35},mouv],to:['Tourner',{a:90},e=>[curseur(e,'a','Angle (− gauche, + droite)',-360,360,15,'°')]],
+ pa:['Pause',{d:.5},e=>[curseur(e,'d','Durée',.1,5,.1,' s')]],lu:['Lumière',{c:'vert'},e=>choix(e,'c','Couleur',Object.keys(COUL).map(c=>[c,c[0].toUpperCase()+c.slice(1)]))],so:['Son',{s:'joie'},e=>choix(e,'s','Son',Object.entries(SONS))]};
+let crea=garde.lire('gestes',null);if(!Array.isArray(crea)||!crea.length)crea=[{n:'Salut',r:1,e:[{t:'so',s:'oui'},{t:'lu',c:'vert'},{t:'to',a:-30},{t:'to',a:60},{t:'to',a:-30},{t:'av',d:.6,v:30},{t:'re',d:.6,v:30}]}];
+let cur=0;const sauver=()=>{garde.ecrire('gestes',crea);boutons()};
+function boutons(){$('mes').replaceChildren(...crea.map(c=>{const b=document.createElement('button');b.textContent=c.n||'Sans nom';b.style.borderColor='var(--acc)';b.onclick=()=>jouerCrea(c);return b}))}
+function editer(){const c=crea[cur];$('liste').replaceChildren(...crea.map((x,i)=>new Option(x.n||'Sans nom',i)));$('liste').value=cur;$('nom').value=c.n;$('rep').value=c.r;
+  $('etapes').replaceChildren(...c.e.map((e,i)=>{const d=document.createElement('div');d.className='eta';const t=document.createElement('b');t.textContent=(i+1)+'. '+T[e.t][0];d.append(t);
+    [['↑','Monter',()=>i&&c.e.splice(i-1,0,c.e.splice(i,1)[0])],['↓','Descendre',()=>i<c.e.length-1&&c.e.splice(i+1,0,c.e.splice(i,1)[0])],['✕','Retirer',()=>c.e.splice(i,1)]].forEach(([x,l,f])=>{const b=document.createElement('button');b.textContent=x;b.ariaLabel=l+' étape '+(i+1);b.onclick=()=>{f();sauver();editer()};d.append(b)});
+    const p=document.createElement('div');p.className='par';p.append(...T[e.t][2](e));d.append(p);return d}))}
+for(const k in T){const b=document.createElement('button');b.textContent='+ '+T[k][0];b.onclick=()=>{crea[cur].e.push({t:k,...T[k][1]});sauver();editer();$('etapes').lastChild.scrollIntoView({block:'center'})};$('ajout').append(b)}
+$('liste').onchange=()=>{cur=+$('liste').value;editer()};
+$('nouv').onclick=()=>{crea.push({n:'Geste '+(crea.length+1),r:1,e:[]});cur=crea.length-1;sauver();editer()};
+$('nom').oninput=()=>{crea[cur].n=$('nom').value;$('liste').options[cur].text=crea[cur].n||'Sans nom';sauver()};
+$('rep').onchange=()=>{crea[cur].r=Math.max(1,Math.min(10,Math.round(+$('rep').value)||1));$('rep').value=crea[cur].r;sauver()};
+$('suppr').onclick=()=>{if(!confirm('Supprimer « '+(crea[cur].n||'Sans nom')+' » ?'))return;crea.splice(cur,1);if(!crea.length)crea.push({n:'Geste 1',r:1,e:[]});cur=0;sauver();editer()};
+$('jouer').onclick=()=>jouerCrea(crea[cur]);
+function jouerCrea(c){if(!pret())return;const l=JSON.parse(JSON.stringify(c.e));if(!l.length)return erreur('Ajoutez au moins une étape à ce geste.');
+  lancer(async(o,h)=>{for(let k=0;k<c.r;k++)for(const e of l){
+    if(e.t==='av'||e.t==='re'){arriere=e.t==='re';await o.va(255*e.v/100,arriere?h+180:h,e.d*1000);arriere=false}
+    else if(e.t==='to'){const n=Math.max(1,Math.ceil(Math.abs(e.a)/45));for(let i=0;i<n;i++)await o.va(0,h+=e.a/n,n>1?120:300);await o.va(0,h,150)}
+    else if(e.t==='pa')await o.va(0,h,e.d*1000);else if(e.t==='lu')o.lum(...COUL[e.c]);else chant(e.s)}
+    await o.va(0,h,100)})}
+boutons();editer();
+/* ---------- commandes vocales ---------- */
+const plat=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+const NB={une:1,un:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10};
+const STOPV=/\b(stop|arrete|arretes|arreter|halte|stoppe)\b/;
+function ordre(brut){const t=plat(brut),a=x=>new RegExp('\\b('+x+')\\b').test(t);
+  if(STOPV.test(t)){stop();return'Stop'}
+  if(!pret())return null;
+  for(const c of crea){const n=plat(c.n);if(n&&(' '+t+' ').includes(' '+n+' ')){jouerCrea(c);return c.n}}
+  if(a('plus vite|accelere')){$('vit').value=+$('vit').value+15;$('vit').oninput();return'Vitesse '+$('vit').value+' %'}
+  if(a('moins vite|ralentis|ralenti|doucement')){$('vit').value=+$('vit').value-15;$('vit').oninput();return'Vitesse '+$('vit').value+' %'}
+  if(a('patrouille|patrouiller|explore')){patrouiller();return'Patrouille'}
+  const g=a('gauche'),d=a('droite'),av=a('avance|avancer|avances|en avant|roule'),re=a('recule|reculer|recules|en arriere');
+  if(av||re||g||d||a('demi tour')){const m=t.match(/\b(\d+|une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix) secondes?\b/);
+    const s=m?Math.max(1,Math.min(10,NB[m[1]]||+m[1])):1.5,x=g?-90:d?90:a('demi tour')?180:0;
+    lancer(async(o,h)=>{h+=x;if(x)await o.va(0,h,450);if(av||re){arriere=re;await o.va(vmax(),re?h+180:h,s*1000);arriere=false}if(re)await o.va(0,h,100)});
+    return[x?(g?'Gauche':d?'Droite':'Demi-tour'):'',av?'Avance '+s+' s':re?'Recule '+s+' s':''].filter(Boolean).join(', ').replace('.',',')}
+  const V={'Danse':'danse|danser','Rire':'rire|rigole|ris','Fâché':'fache|colere|enerve','Dodo':'dodo|dors|dormir','Peur':'peur','Joie':'joie|content|heureux','Alarme':'alarme|alerte','Chanter':'chante|chanter|chanson','Zigzag':'zigzag|zig zag','Spirale':'spirale','Carré':'carre','Huit':'huit','Tourner':'tourne|tourner|toupie','Non':'non','Oui':'oui'};
+  for(const c in COUL)if(a(plat(c)+(c==='violet'||c==='vert'||c==='blanc'?'e?':'')+(c==='blanc'?'|blanche':'')+(c==='éteint'?'|eteins|eteindre':''))){couleur=COUL[c];lumiere(...couleur);return'Lumière : '+c}
+  for(const n in V)if(a(V[n])){jouerGeste(n);return n}
+  return null}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,ecoute=false,echecs=0;
+function dire(t){$('dit').textContent=t}
+function ecouter(on){ecoute=on;$('voix').setAttribute('aria-pressed',on);$('voix').textContent=on?'Écoute…':'Voix';if(!on){dire('');if(rec){const x=rec;rec=null;x.onend=null;x.abort()}return}
+  echecs=0;dire('Dites par exemple « avance », « danse » ou « stop ».');demarrer()}
+function demarrer(){if(!ecoute||rec)return;const x=rec=new SR();x.lang='fr-FR';x.interimResults=true;x.maxAlternatives=3;let coupe=false;
+  x.onresult=e=>{if(!ecoute)return;echecs=0;const q=e.results[e.results.length-1];
+    if(!coupe&&STOPV.test(plat(q[0].transcript))){coupe=true;ordre('stop');dire('Stop')}
+    if(!q.isFinal||coupe)return;
+    for(const c of q){const f=ordre(c.transcript);if(f){log('voix : '+c.transcript+' → '+f);return dire('« '+c.transcript.trim()+' » : '+f)}}
+    dire('« '+q[0].transcript.trim()+' » : commande inconnue')};
+  x.onerror=e=>{log('voix : '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){ecouter(false);erreur('Autorisez le micro pour ce site dans les réglages de Chrome.')}
+    else if(e.error==='network'){ecouter(false);erreur('La reconnaissance vocale a besoin d\'Internet.')}else if(e.error!=='no-speech'&&++echecs>4){ecouter(false);erreur('La reconnaissance vocale s\'est arrêtée. Touchez Voix pour réessayer.')}};
+  x.onend=()=>{if(rec===x)rec=null;if(ecoute)setTimeout(demarrer,250)};
+  try{x.start()}catch(e){rec=null;ecouter(false);erreur('Micro indisponible : '+e.message)}}
+$('voix').onclick=()=>{if(!SR)return erreur('Les commandes vocales ne sont pas disponibles dans ce navigateur. Utilisez Chrome.');$('msg').textContent='';ecouter(!ecoute)};
+/* ---------- réglages ---------- */
+$('sen').value=garde.lire('choc',3);$('cor').value=garde.lire('distance',100);
+function regler(){$('ose').textContent=['très faible','faible','moyenne','forte','très forte'][$('sen').value-1];$('oco').textContent=$('cor').value+' %';K=.006*100/$('cor').value}
+$('sen').oninput=()=>{regler();garde.ecrire('choc',+$('sen').value)};$('sen').onchange=sensibilite;$('cor').oninput=()=>{regler();garde.ecrire('distance',+$('cor').value)};regler();
 /* ---------- onglets et sécurité ---------- */
 function onglet(n){if(n!=='piloter'&&doigt!==null)return;for(const b of $('nav').children)b.setAttribute('aria-selected',b.dataset.n===n);
-  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+n);feu(n==='cap'?255:0);if(n==='infos')log('journal ouvert');if(n!=='gestes')stop()}
-[['piloter','Piloter'],['cap','Avant'],['tracer','Tracer'],['gestes','Gestes'],['infos','Infos']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.n=n;b.setAttribute('role','tab');b.onclick=()=>onglet(n);$('nav').append(b)});
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='s-'+n);document.body.classList.toggle('grand',n==='creer');feu(n==='cap'?255:0);if(n==='infos')log('journal ouvert');if(n!=='gestes')stop()}
+[['piloter','Piloter'],['cap','Avant'],['tracer','Tracer'],['gestes','Gestes'],['creer','Créer'],['infos','Infos']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.n=n;b.setAttribute('role','tab');b.onclick=()=>onglet(n);$('nav').append(b)});
 onglet('piloter');
 $('stop').onpointerdown=$('stop').onclick=stop;$('con').onclick=connecter;
 $('sim').onclick=()=>{$('msg').textContent='';debut('sim','Simulation, aucun droïde relié')};
 $('dod').onclick=async()=>{if(!pret())return;stop();await wait(250);envoyer(0,0x22,[0,0,0,0,0]);await wait(400);deconnecter()};
 $('cop').onclick=async()=>{try{await navigator.clipboard.writeText(navigator.userAgent+'\n'+journal.join('\n'));$('cop').textContent='Copié'}catch(e){$('cop').textContent='Copie refusée'}setTimeout(()=>$('cop').textContent='Copier le journal',1500)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(ecoute)ecouter(false)}});addEventListener('pagehide',stop);
 document.oncontextmenu=e=>{if(!$('log').contains(e.target))e.preventDefault()};
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
