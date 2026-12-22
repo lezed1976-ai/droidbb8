@@ -2,7 +2,7 @@
 
 Application web pour piloter un droïde Sphero BB-8 en Bluetooth, depuis Chrome sur Android ou sur ordinateur.
 
-Projet personnel non officiel, sans lien avec Sphero, Disney ou Lucasfilm.
+Projet personnel non officiel, sans lien avec Sphero, Disney ou Lucasfilm. **Réservé à un usage personnel** : voir les [conditions d'utilisation](CONDITIONS.md).
 
 ## Fonctions
 

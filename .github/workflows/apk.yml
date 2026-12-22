@@ -1,0 +1,31 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'index.html', 'intro.mp4', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Compiler
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew --no-daemon assembleRelease lintRelease 2>&1 | tee ../compilation.txt
+      - name: Déposer l'APK non signé
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk MyDroidBot-non-signe.apk || true
+          cp android/app/build/reports/lint-results-release.txt lint.txt || true
+          gh release delete compilation --yes --cleanup-tag || true
+          F=$(ls MyDroidBot-non-signe.apk compilation.txt lint.txt 2>/dev/null || true)
+          gh release create compilation $F --prerelease --target "$GITHUB_SHA" --title "Compilation technique" --notes "Fichier non signé, non installable tel quel. Commit $GITHUB_SHA"

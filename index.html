@@ -54,6 +54,7 @@ select,input[type=text],input[type=number]{background:var(--puits);border:1.5px 
 .fic{display:grid;grid-template-columns:44px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--fin);font-size:14px}.fic span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fic button{padding:0;min-height:44px}
 #stop{flex:1;min-height:56px;background:var(--stop);color:#fff;font-weight:800;font-size:20px}#stop::before,.dan::before{background:#c92f2f}#stop:active::before{background:#ff6b6b}.dan{background:var(--stop);color:#fff}
 dialog{margin:auto;width:min(340px,90vw);padding:0;border:0;background:var(--stop);color:var(--txt);clip-path:var(--ch)}dialog::backdrop{background:#050911cc}dialog>div{margin:1.5px;padding:22px 16px 16px;clip-path:var(--ch);background:repeating-linear-gradient(-45deg,#ef444499 0 4px,transparent 4px 9px) top/100% 9px no-repeat,var(--pan)}dialog p{color:var(--txt);font-size:16px;margin-bottom:16px}
+#cgu{background:var(--acc);width:min(460px,94vw)}#cgu>div{background:var(--pan);display:flex;flex-direction:column;max-height:86dvh;padding:18px 16px}#cgu h2{border:0;margin:0 0 8px;padding:0;font-size:17px}#cgx{overflow-y:auto;margin-bottom:14px;padding-right:6px}#cgx h3{font:700 14px var(--mono);color:var(--amb);margin:12px 0 3px}#cgx p{font-size:15px;margin-bottom:0}
 footer{padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(transparent 80%,var(--pan))}
 #log{font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--mut);background:var(--puits);border:1px solid var(--fin);padding:8px;margin-top:10px;user-select:text;-webkit-user-select:text}
 #intro{position:fixed;inset:0;z-index:9;background:radial-gradient(86vw 58vh at 50% 41%,#0d3a5e,#050911);transition:opacity .35s}#intro.fin{opacity:0;pointer-events:none}#intro video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}@media(min-aspect-ratio:3/4){#intro video{object-fit:contain}}
@@ -92,8 +93,10 @@ footer{padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(tra
 <p>S'il va trop loin, baissez la distance ; s'il s'arrête trop tôt, augmentez-la.</p>
 <p><b>À la voix :</b> avance, recule, « avance 3 secondes », tourne à gauche ou à droite, demi-tour, plus vite, moins vite, une couleur, patrouille, stop, ou le nom d'un geste.</p><h2>Mes sons</h2><p>Ajoutez des sons depuis ce téléphone. Ils y restent : rien n'est envoyé sur Internet.</p>
 <div class="lig"><button id="aj" class="pri">Ajouter des sons</button><input type="file" id="fich" accept="audio/*,.mp3,.wav,.ogg,.m4a" multiple hidden></div><div id="sons"></div>
+<h2>À propos</h2><p>MyDroidBot 1.0, pour un usage personnel. Projet indépendant, sans lien avec Sphero, Disney ou Lucasfilm.</p><div class="lig"><button id="cgv">Conditions d'utilisation</button></div>
 <h2>Droïde et journal</h2><div class="lig"><button id="dod">Endormir</button><button id="cop">Copier le journal</button></div><div id="log"></div></section>
 </main>
+<dialog id="cgu" aria-labelledby="cgt"><div><h2 id="cgt">Usage personnel et conditions</h2><div id="cgx" tabindex="0"><h3>1. Usage personnel</h3><p>MyDroidBot est réservée à un usage personnel et privé. Vous ne pouvez ni la vendre, ni la redistribuer, ni l'utiliser à des fins commerciales sans l'accord de son auteur.</p><h3>2. Projet indépendant</h3><p>MyDroidBot n'est ni créée, ni approuvée, ni soutenue par Sphero, Disney ou Lucasfilm. BB-8, Droid, Star Wars et Sphero sont des marques de leurs propriétaires respectifs, citées uniquement pour indiquer la compatibilité.</p><h3>3. Sécurité</h3><p>Faites rouler le droïde sur un sol dégagé, loin des escaliers, de l'eau, de la route et des objets fragiles. Gardez-le à l'œil, surtout en patrouille, et surveillez les jeunes enfants et les animaux. Pour l'arrêter, utilisez le bouton STOP : la commande vocale peut réagir en retard ou mal comprendre.</p><h3>4. Vos données</h3><p>L'appli n'a ni compte, ni publicité, ni mesure d'audience. Vos gestes, vos sons et vos réglages restent sur cet appareil. Si vous activez la voix, elle est traitée par le service de reconnaissance vocale du téléphone ou du navigateur, souvent celui de Google, selon ses propres règles.</p><h3>5. Autorisations</h3><p>Le Bluetooth sert à trouver et à piloter le droïde ; sur Android 11 et les versions plus anciennes, Android exige aussi la localisation, que l'appli n'enregistre pas. Le micro ne sert qu'à la commande vocale, quand vous l'activez.</p><h3>6. Vos sons</h3><p>N'ajoutez que des sons que vous avez le droit d'utiliser.</p><h3>7. Responsabilité</h3><p>L'appli est fournie en l'état, sans garantie de fonctionnement ni de compatibilité. Vous l'utilisez sous votre responsabilité. Dans les limites prévues par la loi, son auteur ne répond pas des dommages causés au droïde, aux biens ou aux personnes.</p><p>Version du 22 décembre 2026.</p></div><div class="lig"><button id="cgo" class="pri">J'accepte</button></div></div></dialog>
 <dialog id="dlg"><div><p id="dq"></p><div class="lig"><button id="dn">Annuler</button><button id="do" class="dan">Supprimer</button></div></div></dialog>
 <footer style="display:flex;flex-direction:column"><div id="dit" aria-live="polite"></div><div id="bas"><button id="voix" aria-pressed="false">Voix</button><button id="stop">STOP</button></div>
 <nav role="tablist" id="nav"></nav></footer>
@@ -101,7 +104,7 @@ footer{padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(tra
 'use strict';
 /* ---------- intro ---------- */
 (()=>{const d=document.getElementById('intro'),v=d.querySelector('video');let clos=false;
-  const fin=()=>{if(clos)return;clos=true;d.classList.add('fin');setTimeout(()=>{v.pause();d.remove()},380)};
+  const fin=()=>{if(clos)return;clos=true;d.classList.add('fin');setTimeout(()=>{v.pause();d.remove();document.dispatchEvent(new Event('intro-finie'))},380)};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){d.remove();return}
   d.onclick=fin;v.onended=()=>setTimeout(fin,250);v.onerror=fin;setTimeout(()=>{if(!v.currentTime)fin()},4000);setTimeout(fin,9000);
   v.play().catch(()=>{v.muted=true;v.play().catch(fin)})})(); // Chrome peut refuser le son avant le premier toucher
@@ -384,11 +387,16 @@ function demarrer(){if(!ecoute||rec)return;const x=rec=new SR();x.lang='fr-FR';x
     dire('« '+q[0].transcript.trim()+' »…');
     // phrase stable : on agit sans attendre la fin, avec un délai pour « avance… 3 secondes »
     stable=setTimeout(()=>{if(ecoute&&!fait&&rec===x&&essayer([q[0]]))finir()},/^(avance|avant|recule|tourne|tour|va)\w*( \w+)?$/.test(t)?950:500)};
-  x.onerror=e=>{if(e.error==='aborted'||e.error==='no-speech')return;log('voix : '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){ecouter(false);erreur('Autorisez le micro pour ce site dans les réglages de Chrome.')}
+  x.onerror=e=>{if(e.error==='aborted'||e.error==='no-speech')return;log('voix : '+e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){ecouter(false);erreur(window.PontAndroid?'Autorisez le micro pour MyDroidBot dans les paramètres du téléphone.':'Autorisez le micro pour ce site dans les réglages de Chrome.')}
     else if(++echecs>4){ecouter(false);erreur(e.error==='network'?'La reconnaissance vocale a besoin d\'Internet.':'La reconnaissance vocale s\'est arrêtée. Touchez Voix pour réessayer.')}};
   x.onend=()=>{clearTimeout(stable);if(rec!==x)return;rec=null;if(ecoute){$('voix').textContent='Attendez';setTimeout(demarrer,echecs?400*echecs:60)}};
   try{x.start()}catch(e){rec=null;ecouter(false);erreur('Micro indisponible : '+e.message)}}
 $('voix').onclick=()=>{if(!SR)return erreur('Les commandes vocales ne sont pas disponibles dans ce navigateur. Utilisez Chrome.');$('msg').textContent='';ecouter(!ecoute)};
+/* ---------- conditions d'utilisation ---------- */
+const CGU=1;function conditions(){const d=$('cgu');$('cgo').textContent=garde.lire('cgu',0)===CGU?'Fermer':"J'accepte";stop();if(!d.open)d.showModal();$('cgx').scrollTop=0}
+$('cgu').oncancel=e=>{if(garde.lire('cgu',0)!==CGU)e.preventDefault()};$('cgu').onclose=()=>{if(garde.lire('cgu',0)!==CGU&&!accepte)conditions()};
+let accepte=false;$('cgo').onclick=()=>{accepte=true;garde.ecrire('cgu',CGU);$('cgu').close()};$('cgv').onclick=conditions;
+if(garde.lire('cgu',0)!==CGU){if($('intro'))document.addEventListener('intro-finie',conditions,{once:true});else conditions()}
 /* ---------- réglages ---------- */
 $('sen').value=garde.lire('choc',3);$('cor').value=garde.lire('distance',100);
 function regler(){$('ose').textContent=['très faible','faible','moyenne','forte','très forte'][$('sen').value-1];$('oco').textContent=$('cor').value+' %';K=.006*100/$('cor').value}
